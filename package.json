@@ -38,7 +38,9 @@
 		"velite": "0.3.1"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "4.14.1",
 		"@biomejs/biome": "2.4.7",
+		"@playwright/test": "1.65.2",
 		"@tailwindcss/postcss": "4.2.1",
 		"@types/node": "20.19.37",
 		"@types/react": "19.2.14",
