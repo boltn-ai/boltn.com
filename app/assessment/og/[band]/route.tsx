@@ -1,21 +1,17 @@
-// Five band cards for social unfurls, one per MODEL.md §4 core band, rendered at build time.
+// Five band cards for social unfurls, one per core band, rendered at build time.
 //
 // Deliberately NOT a per-result image. A per-code opengraph-image convention file would run a
 // satori render, roughly 200–500ms of CPU, for every distinct code fetched across a
 // 4,194,304-code URL space — bounded only by how many distinct codes someone chooses to
 // request, which a crawler can drive arbitrarily high. It is the single largest unbounded-cost
-// surface this phase could have introduced (T-04-21, T-04-22). Five cards capture essentially
-// all of the distribution value, and D-03 already says the band is the headline and the number
-// is secondary, so a card that shows the band and omits the number is *more* faithful to the
-// model than one showing both.
+// surface the assessment could have had. Five cards capture almost all the value, and the band,
+// not the number, is the headline anyway.
 //
 // The [band] segment is attacker-controlled. It is only ever looked up in the fixed slug table
 // below — never used in a filesystem path, a fetch or a template. An unrecognised slug falls
 // through to a constant-cost generic card rather than erroring, mirroring the blog generator.
 //
-// No runtime export here on purpose. Next.js 16 lists that option as nodejs or a deprecated
-// edge value, and omitting it defaults to nodejs. The blog's OG generator still pins the
-// deprecated one; removing it there is a separate follow-up and out of scope for this plan.
+// No runtime export: Next.js 16 defaults to nodejs.
 
 import { ImageResponse } from "next/og";
 import { OG } from "@/lib/og-theme";

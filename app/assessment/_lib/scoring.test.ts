@@ -1,8 +1,7 @@
 // Tests for the Quick instrument's scoring function.
 //
-// The fixtures below are transcribed from `ops/assessment/MODEL.md` §4 (bands), §7 (Quick
-// narratives) and §8 (the Northwind worked example) in the boltn-private repo. They are
-// never re-derived: if a test here disagrees with MODEL.md, MODEL.md wins.
+// The fixtures are transcribed from the assessment model's bands, narratives and worked
+// example, never re-derived: if a test disagrees with the model, the model wins.
 //
 // Imports use explicit `.ts` extensions and relative paths — the `@/*` path alias does not
 // resolve under `node --test`.
@@ -36,7 +35,7 @@ function capsSummingTo(r: number): Answer[] {
 
 /**
  * The exhaustive band table — all 15 reachable states.
- * MODEL.md §4's five thresholds, tabulated. Quick can only produce these 15 scores, so
+ * The five band thresholds, tabulated. Quick can only produce these 15 scores, so
  * this is the complete fixture, not a sample.
  */
 const BAND_TABLE: ReadonlyArray<readonly [number, number, string]> = [
@@ -57,7 +56,7 @@ const BAND_TABLE: ReadonlyArray<readonly [number, number, string]> = [
 	[14, 140, "Living systems"],
 ];
 
-test("exhaustive: every reachable rawCore 0-14 scales x10 and lands in the MODEL.md band", () => {
+test("exhaustive: every reachable rawCore 0-14 scales x10 and lands in the right band", () => {
 	assert.equal(BAND_TABLE.length, 15, "the table must cover all 15 reachable states");
 
 	for (const [rawCore, indicative, band] of BAND_TABLE) {
@@ -83,14 +82,14 @@ test("the 4 non-core dimensions contribute nothing to the core score", () => {
 	assert.equal(maxed.band, "Living systems");
 });
 
-test("MODEL.md §4 example 1: all-Partly gives 70, Emerging discipline", () => {
+test("worked example 1: all-Partly gives 70, Emerging discipline", () => {
 	const result = score([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
 	assert.equal(result.rawCore, 7);
 	assert.equal(result.indicative, 70);
 	assert.equal(result.band, "Emerging discipline");
 });
 
-test("MODEL.md §4 example 2: all-Partly plus one capability Yes gives 80, Engineering-grade", () => {
+test("worked example 2: all-Partly plus one capability Yes gives 80, Engineering-grade", () => {
 	const result = score([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
 	assert.equal(result.rawCore, 8);
 	assert.equal(result.indicative, 80);
@@ -102,17 +101,17 @@ test("MODEL.md §4 example 2: all-Partly plus one capability Yes gives 80, Engin
 	assert.equal(nonCoreRaise.band, "Emerging discipline");
 });
 
-/** MODEL.md §8 / EXAMPLE-northwind.json `quick` — the calibration fixture. */
+/** The calibration fixture: the Northwind worked example. */
 const NORTHWIND: Answer[] = [2, 2, 1, 0, 0, 1, 0, 1, 0, 1, "unsure"];
 
-test("MODEL.md §8 example 3: Northwind scores rawCore 6, indicative 60, Emerging discipline", () => {
+test("worked example 3: Northwind scores rawCore 6, indicative 60, Emerging discipline", () => {
 	const result = score(NORTHWIND);
 	assert.equal(result.rawCore, 6);
 	assert.equal(result.indicative, 60);
 	assert.equal(result.band, "Emerging discipline");
 });
 
-test("D-04: a Not sure scores 0 AND names a blind spot AND lowers confidence — all three", () => {
+test("a Not sure scores 0 AND names a blind spot AND lowers confidence — all three", () => {
 	// One "unsure" on cap4 (Testing Agent Behaviour); everything else Partly.
 	const withUnsure = score([1, 1, 1, "unsure", 1, 1, 1, 1, 1, 1, 1]);
 
@@ -218,7 +217,7 @@ test("every band carries a non-empty, distinct Quick-register narrative", () => 
 	}
 	assert.equal(narratives.size, 5, "one distinct narrative per band");
 
-	// MODEL.md §7, Quick (leadership) register — verbatim opening, not the Full register.
+	// The narrative opening, verbatim.
 	assert.ok(
 		score([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]).narrative.startsWith(
 			"The picture is promising but uneven",

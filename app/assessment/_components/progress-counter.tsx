@@ -7,22 +7,12 @@
 // submission — with JavaScript disabled this component simply does not render and the
 // questions stay usable.
 //
-// Deliberately absent, and each absence is a rule rather than an oversight:
-//   - No CSS motion of any kind. A fill whose width animates would be a fifth
-//     transition and STYLE_GUIDE §6 permits exactly four.
-//   - No bar, no fill, no inline graphic. D-13 removed the only chart from this phase
-//     and the design register prefers text to ornament. That also keeps amber to its
-//     four permitted contexts — an amber fill would be a fifth.
-//   - Nothing written to terminal equipment. Draft answers in browser storage are
-//     regulated by PECR reg. 6 whether or not they are a cookie, and the Cookie Policy
-//     describes what is live today (T-04-13).
+// Text, not a progress bar: the design keeps motion to state changes and prefers text to
+// ornament.
 
 export function ProgressCounter({ answered, total }: { answered: number; total: number }) {
 	return (
-		// Sits below the header via the --header-h token rather than a hardcoded offset,
-		// and one layer under the header's own stacking level. A bar pinned to the bottom
-		// of the viewport was rejected: it collides with the cookie banner on a first-time
-		// visitor's first page, which is exactly the reader this instrument targets.
+		// Sits below the header via the --header-h token, one layer under the header.
 		//
 		// The status role below carries an implicit polite live region, so progress is
 		// announced without interrupting. An assertive region would fire on all eleven

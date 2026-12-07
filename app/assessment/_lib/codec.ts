@@ -5,8 +5,8 @@
 // component all import this, and what makes it exhaustively testable by `node --test`
 // with zero mocking. Do not add a dependency here.
 //
-// This module IS the persistence layer. D-09/D-10 deleted the datastore: 22 bits of
-// state do not justify a database, so the result lives in the URL and is permanent.
+// This module is the persistence layer: 22 bits of state do not justify a database, so the
+// result lives in the URL and is permanent.
 //
 // FORMAT (13 characters): version(1) + answers(11) + check(1)
 //   e.g. https://boltn.com/assessment/r/1yypnnpnpnpu7
@@ -21,9 +21,9 @@
 import { MODEL_VERSION } from "./questions.ts";
 
 /**
- * The four answer values from MODEL.md §2.
+ * The four answer values.
  *
- * `"unsure"` is a string literal on purpose — it is the D-04 defence. It makes
+ * `"unsure"` is a string literal on purpose. It makes
  * `sum += answer` a type error, and nullish-coalescing an answer into a zero becomes a
  * no-op that TypeScript flags, so "Not sure"
  * cannot silently collapse into "No". Never model it as `null`, `undefined`, `-1` or `NaN`.
@@ -61,7 +61,7 @@ const idx = (a: Answer): number => (a === "unsure" ? 3 : a);
  * TAMPER-EVIDENCE — considered and deliberately limited to this. An HMAC was rejected:
  * it needs a server secret (which breaks this module's purity), it makes links
  * non-reproducible across preview and production, and rotating the secret would
- * invalidate every result ever shared — contradicting D-09's "the result is permanent".
+ * invalidate every result ever shared, and results are meant to be permanent.
  * Forgery is not a threat worth defending: the instrument is free, unauthenticated and
  * self-reported, so anyone wanting a top band just answers Yes eleven times. There is no
  * gate to bypass. The check character earns its three lines only because it catches

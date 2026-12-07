@@ -1,22 +1,10 @@
 // The /assessment route: the framing argument, then the eleven questions.
 //
-// A Server Component, exporting its own metadata. There is no layout file here on purpose —
-// the contact route only has one because its page runs in the browser and a browser page
-// cannot export metadata. That constraint does not apply to this page: the single browser
-// boundary on this route is `AssessmentForm`, and the cards are handed to it as children.
+// A Server Component. The only browser code on the route is `AssessmentForm`, and the
+// question cards are handed to it as children.
 //
-// D-19 governs everything above the form. The whole framework is published, including the
-// trade-off insight, because it is the most differentiated idea in the instrument and hiding
-// an argument to protect it contradicts VOICE.md’s “specificity is the proof”. The 106-question
-// instrument and the per-dimension interpretation stay private — neither is here, and a list of
-// eleven names gives neither away.
-//
-// The capability / calibration / enablement split below is DERIVED from each dimension’s
-// `kind`, never from a parallel list of names kept in this file. A hardcoded list would drift
-// from `_lib/questions.ts` the first time the question set moves, and the specific way it
-// would drift is the dangerous one: Human Fluency landing in the trade-off group. It is
-// `enablement` — more-is-better, simply banded on its own. D-19 and MODEL.md §1 name exactly
-// three trade-offs, and Human Fluency is not one of them.
+// The capability, calibration and enablement groups are derived from each dimension's
+// `kind`, not from a list of names kept here, so they cannot drift from `_lib/questions.ts`.
 
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -32,8 +20,6 @@ export const metadata: Metadata = {
 		"Eleven questions on how your engineering organisation actually works with AI. About three minutes, and you keep the result as a link.",
 };
 
-// Georgia italic, reserved by plan 04-03 for exactly this page’s framing prose so that the
-// questions themselves (Playfair) stay typographically distinct from the argument around them.
 const PROSE = "max-w-[65ch] text-ink-2";
 
 function Heading({ children }: { children: React.ReactNode }) {
@@ -73,9 +59,7 @@ export default function AssessmentPage() {
 				<div className="doc-block">
 					<Heading>What this measures</Heading>
 
-					{/* D-20, stated as prose rather than buried in a note. It is the single most common
-				    misreading of the phrase “AI maturity”, and a reader who answers the wrong
-				    question gets a result that describes an organisation they do not work for. */}
+					{/* Said up front: the commonest misreading of "AI maturity" is AI in the product. */}
 					<p className={PROSE}>
 						This assesses AI in your engineering workflow: how your teams design, build and ship
 						software with AI in the loop. It does not assess AI in your product. Whether you put a
@@ -151,9 +135,8 @@ export default function AssessmentPage() {
 				</div>
 			</Section>
 
-			{/* The cards are built here, on the server, and handed to the browser-side shell as
-			    children — so the question set never crosses the boundary as data. `number` is a
-			    display string, zero-padded, matching the counter’s own numerals. */}
+			{/* Rendered on the server and passed in as children, so the question set never
+			    crosses to the browser as data. */}
 			<AssessmentForm>
 				{DIMENSIONS.map((dimension, index) => (
 					<QuestionCard
