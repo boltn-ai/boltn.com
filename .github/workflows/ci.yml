@@ -41,6 +41,13 @@ jobs:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
         run: pnpm check
 
+      # Runs against the production build that `pnpm check` just made.
+      - name: Install the browser for the end-to-end tests
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests (pages, forms with and without JavaScript, accessibility, bundle)
+        run: pnpm test:e2e
+
       - name: Private terms in commit messages, PR title and body
         if: github.event_name == 'pull_request'
         env:

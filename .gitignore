@@ -11,3 +11,7 @@ next-env.d.ts
 
 # Hallmark design-run working files (screenshots, logs)
 .hallmark/
+
+# Playwright output
+/test-results/
+/playwright-report/

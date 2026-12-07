@@ -36,7 +36,7 @@ harness exists to catch five kinds of failure before they reach the live site:
 | End of turn | Claude Code `Stop` hook, when the tree has changes | ~6 s | `pnpm check:quick` |
 | Commit | lefthook `pre-commit` and `commit-msg`, on staged files | < 1 s | Biome, design rules, private terms, gitleaks; commit message format, private terms and dependency separation |
 | Push | lefthook `pre-push` | ~15 s | `pnpm check` |
-| Pull request | GitHub Actions, required for `main` | ~1 min | `pnpm check`, plus private terms in commit messages and the PR title and body, dependency separation across the PR and the release age of newly locked packages |
+| Pull request | GitHub Actions, required for `main` | ~2 min | `pnpm check` and `pnpm test:e2e`, plus private terms in commit messages and the PR title and body, dependency separation across the PR and the release age of newly locked packages |
 
 `pnpm check:quick` is lint, design rules, private terms, type-check and unit tests. `pnpm check`
 adds a full-history secrets scan, knip, a production build and the budgets.
@@ -48,6 +48,7 @@ adds a full-history secrets scan, knip, a production build and the budgets.
 | Format and lint | [Biome](https://biomejs.dev) | One fast tool for TypeScript, JSON and CSS. Warnings are errors, so the baseline stays clean. |
 | Types | `tsc --noEmit`, strict | The compiler is the cheapest test there is. |
 | Unit tests | Node's built-in test runner | No test framework to install or configure; it strips TypeScript types natively. |
+| End-to-end | [Playwright](https://playwright.dev) with [axe](https://github.com/dequelabs/axe-core) | Against the production build: every main page free of WCAG 2.2 A and AA violations, the assessment and contact forms working with and without JavaScript, the contact form failing safely with no mail provider, and no band name in the JavaScript the assessment page downloads. Run locally with `pnpm build && pnpm test:e2e`; CI only, because it needs a browser. |
 | Dead code and dependencies | [knip](https://knip.dev) | Finds unused files, exports and dependencies. Its first run here found a dead component and five unused packages. |
 | Secrets | [gitleaks](https://github.com/gitleaks/gitleaks) | The standard scanner; staged changes at commit, the whole history in CI. |
 | Git hooks | [lefthook](https://lefthook.dev) | One package and one YAML file, runs checks in parallel and passes staged file lists. Replaces husky, lint-staged and commitlint. |
