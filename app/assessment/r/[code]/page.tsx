@@ -1,26 +1,11 @@
 // The /assessment/r/{code} result — a permanent page that is a pure function of its URL.
 //
-// There is no datastore, no lookup, no record and no expiry (D-09, D-24). The eleven answers
-// travel in the path segment; the band is derived here, on the server, at render time. The
-// link works forever, costs nothing to keep alive, and holds no personal data — because there
-// is no personal data anywhere in the flow. Nothing identifies who took the assessment.
+// No datastore and no expiry: the eleven answers travel in the path, and the band is derived
+// on the server at render time. Nothing identifies who took the assessment.
 //
-// The path segment is the primary untrusted input of this phase: /assessment/r/{anything} is
-// attacker-controlled and publicly reachable. It is treated as opaque and handed only to the
-// total decoder in `_lib/codec.ts`, which returns null for anything this deployment did not
-// issue. The raw segment is never rendered, never interpolated into a filesystem path, a URL
-// fetch or a template, and never reaches JSX. Only decoded, typed values and derived strings
-// from fixed sets — five band names, eleven dimension names, four confidence labels — are
-// displayed, and React escapes those by default (T-04-19, T-04-20).
-//
-// D-12 fixes the contents: band name, indicative score, named blind spots. The confidence
-// indicator comes with them because D-04 requires one. Nothing else — no chart, no
-// per-dimension reading, no capture field, no offer. D-14 keeps the per-dimension
-// interpretation out of this public repo entirely.
-//
-// Register per D-15 and VOICE.md: this reads as recognition, not as a grade and not as a
-// congratulation. `Not ready` in particular has to land as a normal starting point, which is
-// how MODEL.md already writes it — the narrative below is transcribed, never paraphrased.
+// The path segment is untrusted. It goes only to the decoder in `_lib/codec.ts`, which returns
+// null for anything malformed, and it is never rendered. Only decoded values and strings from
+// fixed sets are displayed.
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -32,8 +17,7 @@ import { bandSlug, score } from "../../_lib/scoring.ts";
 // One voice with /assessment: Spectral at body size in ink-2.
 const PROSE_CLASS = "max-w-[65ch] text-ink-2";
 
-// Each block opens on its own heading at title size, parted by a hairline. None of them may
-// outweigh the band name (D-03), which is the h1 at display size.
+// No block heading may outweigh the band name, which is the h1.
 const HEADING_CLASS = "text-ink";
 
 const BLOCK_CLASS = "doc-block mt-16 border-t border-rule pt-10";
@@ -46,9 +30,7 @@ const BLOCK_CLASS = "doc-block mt-16 border-t border-rule pt-10";
  * from the ISR cache afterwards. Deleting this function is NOT equivalent — the route would
  * become dynamic on every request, and every visit would re-run the decode and the render.
  *
- * If a future phase turns on `cacheComponents` in next.config.ts, an empty array becomes a
- * build error rather than a silent behaviour change. That is a loud failure and a fine one,
- * but worth knowing before someone flips the flag. next.config.ts is `{}` today.
+ * Turning on `cacheComponents` would make an empty array a build error.
  */
 export function generateStaticParams() {
 	return [];
@@ -84,8 +66,7 @@ export async function generateMetadata({
 		openGraph: {
 			title,
 			description: `AI Maturity Assessment: ${result.band}`,
-			// Re-declared because Next.js shallow-merges metadata: a child openGraph replaces
-			// the parent's outright rather than merging into it. This repo has a scar for it.
+			// Re-declared because a child openGraph replaces the parent's rather than merging.
 			siteName: "Steve Bolton",
 			images: [
 				{
@@ -100,12 +81,8 @@ export async function generateMetadata({
 }
 
 export default async function ResultPage({ params }: { params: Promise<{ code: string }> }) {
-	// In Next.js 16 the route params arrive as a Promise and have to be unwrapped in BOTH
-	// exported functions. Reading `.code` off the un-awaited object yields undefined, the
-	// decoder defensively returns null, and every result on the site renders the invalid-link
-	// page forever with nothing in any log. This repo shipped exactly that bug once already —
-	// commit 5a269c7, in the per-post OG generator — and it is the most-copied stale pattern
-	// from pre-15 tutorials.
+	// Params are a Promise in Next.js 16. Reading `.code` without awaiting gives undefined,
+	// and every result would silently render the invalid-link page.
 	const { code } = await params;
 
 	const answers = decode(code);
@@ -119,12 +96,9 @@ export default async function ResultPage({ params }: { params: Promise<{ code: s
 	return (
 		<>
 			<header className="container pt-20 md:pt-24">
-				{/* The band is the page's subject, so it is the h1 and it is the largest thing here.
-			    D-03 requires it to outweigh the number, and prominence comes from type scale,
-			    never from the accent. */}
+				{/* The band is the subject, so it is the h1: larger than the number, by type scale. */}
 				<h1 className="text-ink">{result.band}</h1>
 
-				{/* MODEL.md §7, Quick leadership register, transcribed verbatim in scoring.ts. */}
 				<p className="lead mt-6 max-w-[60ch] text-ink-2">{result.narrative}</p>
 				<hr className="rule--double mt-12" />
 			</header>
@@ -137,8 +111,7 @@ export default async function ResultPage({ params }: { params: Promise<{ code: s
 						<span className="num">{result.indicative}</span>
 						<span className="text-muted"> / 140</span>
 					</p>
-					{/* MODEL.md §4 instructs that the limitation be stated in the UI rather than
-				    implied, so it is said in words and not left to the word "indicative". */}
+					{/* The limitation is said in words, not left to the word "indicative". */}
 					<p className={`${PROSE_CLASS} mt-6`}>
 						Read that as a position, not a measurement. One question per dimension means the scale
 						moves in ten-point steps, so a single answer moving from Partly to Yes can carry you

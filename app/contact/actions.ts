@@ -1,63 +1,47 @@
 "use server";
 
 import { Resend } from "resend";
+import { buildEmail, validate } from "./_lib/message.ts";
 
-interface ContactFormState {
+export interface ContactFormState {
 	success: boolean;
 	error: string | null;
 }
+
+const SEND_FAILED = "Something went wrong sending your message. Try again or email me directly.";
 
 export async function submitContact(
 	_prevState: ContactFormState,
 	formData: FormData,
 ): Promise<ContactFormState> {
-	const name = formData.get("name")?.toString().trim();
-	const email = formData.get("email")?.toString().trim();
-	const message = formData.get("message")?.toString().trim();
+	const result = validate(formData);
 
-	if (!name || !email || !message) {
-		return { success: false, error: "All fields are required." };
+	// A bot gets the same answer as a person, so it learns nothing from the response.
+	if (result.kind === "spam") {
+		return { success: true, error: null };
 	}
-
-	const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-	if (!emailPattern.test(email)) {
-		return { success: false, error: "Please enter a valid email address." };
+	if (result.kind === "invalid") {
+		return { success: false, error: result.error };
 	}
 
 	const apiKey = process.env.RESEND_API_KEY;
-	const contactEmail = process.env.CONTACT_EMAIL;
-
 	if (!apiKey) {
-		console.log("[contact] RESEND_API_KEY not set. Logging submission:", {
-			name,
-			email,
-			message,
-		});
-		return { success: true, error: null };
+		// Never log the submission itself: it is personal data.
+		console.error("[contact] RESEND_API_KEY is not set; the message was not sent.");
+		return { success: false, error: SEND_FAILED };
 	}
 
+	const email = buildEmail(result.input);
 	try {
-		const resend = new Resend(apiKey);
-		await resend.emails.send({
+		await new Resend(apiKey).emails.send({
 			from: "boltn Contact Form <contact@boltn.com>",
-			to: contactEmail || "steve@boltn.com",
-			subject: `New contact from ${name}`,
-			replyTo: email,
-			html: `
-        <h2>New contact form submission</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong></p>
-        <p>${message.replace(/\n/g, "<br />")}</p>
-      `,
+			to: process.env.CONTACT_EMAIL || "steve@boltn.com",
+			replyTo: result.input.email,
+			...email,
 		});
-
 		return { success: true, error: null };
 	} catch (err) {
 		console.error("[contact] Resend error:", err);
-		return {
-			success: false,
-			error: "Something went wrong sending your message. Try again or email us directly.",
-		};
+		return { success: false, error: SEND_FAILED };
 	}
 }

@@ -1,24 +1,13 @@
 // Scoring for the Quick assessment's 11 answers.
 //
-// SERVER-ONLY BY CONVENTION. Import this module only from Server Components and Server
-// Actions — never from a Client Component, i.e. any file carrying the client directive.
-// (That directive is not spelled out here on purpose: the leakage checks in this phase grep
-// for it, and a mention in prose would read as a hit.) The rule is enforced against the build
-// artefact, not the source: plan 04-07 greps `.next/static/` for the band names below and
-// fails if any of them ship to the browser. That grep checks the output, which is what
-// actually matters; the `server-only` package would only check the intent, and adding a
-// dependency to restate something a grep already verifies is not justified.
+// Server only: import it from Server Components and Server Actions, never from browser code.
+// The end-to-end tests check that no band name reaches the browser bundle.
 //
-// Honest scope note: this module is not secret. Once answers live in the URL (D-09) and the
-// result page renders a band, the mapping is recoverable by enumerating 4,194,304 URLs —
-// about 1.3 seconds of work. D-19 publishes all 11 dimensions deliberately anyway. The real
-// instrument is the 106-question Full assessment and the per-dimension narratives file that
-// sits beside MODEL.md, which D-14 and the repo-scope rule keep out of this repo entirely.
+// It is not secret (the mapping could be recovered by enumerating result URLs); keeping it on
+// the server keeps the client bundle small and the result page the single place it renders.
 //
-// SOURCE OF TRUTH: `ops/assessment/MODEL.md` in the boltn-private repo — §4 for the core
-// score, the five thresholds and the band names; §7 for the narratives. This file is a
-// manual transcription across a repo boundary with no CI link. If the two disagree,
-// MODEL.md wins and this file is the thing that is wrong.
+// Transcribed from the assessment model, which is kept privately. If they disagree, the model
+// wins.
 
 import type { Answer } from "./codec.ts";
 import { DIMENSIONS } from "./questions.ts";
@@ -26,11 +15,11 @@ import { DIMENSIONS } from "./questions.ts";
 export type ScoreResult = {
 	/** Sum of the 7 capability answers. 0-14. */
 	rawCore: number;
-	/** `rawCore * 10`, presented as an indicative 0-140 figure (D-02). */
+	/** `rawCore * 10`, presented as an indicative 0-140 figure. */
 	indicative: number;
-	/** One of the five MODEL.md §4 band names, verbatim. */
+	/** One of the five band names. */
 	band: string;
-	/** The matching MODEL.md §7 Quick (leadership register) paragraph, verbatim. */
+	/** The band's narrative paragraph. */
 	narrative: string;
 	/** Names of every dimension — core or not — answered `"unsure"`, in DIMENSIONS order. */
 	blindSpots: string[];
@@ -39,11 +28,8 @@ export type ScoreResult = {
 };
 
 /**
- * MODEL.md §4 core bands, evaluated top-down: the first threshold the indicative score
- * meets or exceeds wins.
- *
- * The five names are byte-identical to MODEL.md §4 and plan 04-07's bundle grep matches on
- * these exact strings — a typo here silently disables that gate. Do not "tidy" them.
+ * Core bands, evaluated top-down: the first threshold the indicative score meets wins.
+ * The names match the model exactly; the end-to-end bundle check searches for them.
  */
 const BANDS: ReadonlyArray<readonly [number, string]> = [
 	[110, "Living systems"],
@@ -54,18 +40,8 @@ const BANDS: ReadonlyArray<readonly [number, string]> = [
 ];
 
 /**
- * MODEL.md §7, "Core band narratives (Quick — leadership register)", verbatim.
- *
- * The Quick register is deliberate: MODEL.md also carries a Full register, but those
- * paragraphs are written for a facilitated debrief and read wrong on a self-serve page.
- *
- * Rendering this paragraph at all is a planning-time reading of D-12 plus D-15, not an
- * explicit instruction: a band shown with no prose reads as a grade handed down, which D-15
- * and VOICE.md forbid. It is one paragraph to delete if Steve rules otherwise at the plan
- * 04-07 checkpoint.
- *
- * This is NOT a per-dimension narrative. D-14 stands: the per-dimension narratives file in
- * boltn-private must not be copied into this repo.
+ * One paragraph per band, written for a self-serve reader rather than a facilitated debrief,
+ * so the band reads as recognition rather than a grade.
  */
 const NARRATIVES: Record<string, string> = {
 	"Living systems":
@@ -80,7 +56,7 @@ const NARRATIVES: Record<string, string> = {
 		"This is an early-stage picture, which is a fine place to start. The value here is direction: name the one foundation to build first rather than buying more tools.",
 };
 
-/** Band name to URL slug, for the OG image route (plan 04-05). */
+/** Band name to URL slug, for the share-image route. */
 export const BAND_SLUGS: Record<string, string> = {
 	"Living systems": "living-systems",
 	"Engineering-grade AI adoption": "engineering-grade",
@@ -93,7 +69,7 @@ export const BAND_SLUGS: Record<string, string> = {
  * The ONLY place in the codebase where "Not sure" becomes zero.
  *
  * Deliberately not exported and never called from another module. The `"unsure"` answer
- * scores 0 but is a first-class answer (D-04, MODEL.md §2) — it drives the blind-spot list
+ * scores 0 but is a first-class answer: it drives the blind-spot list
  * and lowers the confidence indicator. A bug that collapses `"unsure"` into `No` produces
  * *arithmetically correct* output, so no score-based test can see it; only the blind spots
  * and the confidence indicator can. That is why `scoring.test.ts` asserts all three together.
@@ -117,10 +93,8 @@ function bandFor(indicative: number): string {
 /**
  * Confidence from the number of "Not sure" answers.
  *
- * These four thresholds are a judgement call made at planning time, NOT upstream policy.
- * MODEL.md §2 and §4 require only that a confidence indicator exists and that each
- * "Not sure" lowers it; the exact cut points are ours. Flagged for Steve at the plan 04-07
- * checkpoint — changing them is a one-line edit with no structural impact.
+ * The model requires only that each "Not sure" lowers confidence; these cut points are a
+ * judgement call.
  */
 function confidenceFor(unsureCount: number): ScoreResult["confidence"] {
 	if (unsureCount === 0) return "High";
@@ -139,10 +113,8 @@ export function bandSlug(band: string): string {
 /**
  * Score a complete set of 11 answers, in canonical `DIMENSIONS` order.
  *
- * MODEL.md §4's cross-cutting bands for `sec`, `cost`, `flu` and `iface` are deliberately
- * NOT implemented. They are calibrated against the Full instrument's maxima (24/20/12/16)
- * and cannot be rendered from a single Quick answer, and D-12 excludes them from the result
- * anyway. Do not add them here.
+ * The cross-cutting bands for `sec`, `cost`, `flu` and `iface` are deliberately absent:
+ * they are calibrated for the full assessment and cannot come from one answer each.
  *
  * Throws only on a wrong-length answer set — an internal programming error, not user input.
  * `submitAssessment` validates the form before calling this.
@@ -166,8 +138,7 @@ export function score(answers: Answer[]): ScoreResult {
 			rawCore += points(answer);
 		}
 
-		// A blind spot is any dimension answered "Not sure", core or not. Northwind's
-		// Interface & Discovery proves the non-core case is intended (MODEL.md §8).
+		// A blind spot is any dimension answered "Not sure", core or not.
 		if (answer === "unsure") {
 			blindSpots.push(dimension.name);
 		}

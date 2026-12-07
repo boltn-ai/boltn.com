@@ -12,20 +12,12 @@
 // a Server Component: its subtree is rendered on the server and passed through as an already
 // -built React node, so nothing in it crosses this boundary.
 //
-// WHAT THIS FILE MUST NEVER IMPORT: the scoring module (T-04-15). Band names reaching the
-// browser bundle is the one information-disclosure failure this route has, and 04-07 gates it
-// against the build artefact. Scoring happens in the Server Action and on the result page.
+// Never import the scoring module here: scoring happens on the server, and the end-to-end
+// tests check no band name reaches the browser bundle.
 //
-// Also deliberately absent, each an instruction rather than an oversight:
-//   - No motion library and no form or schema library (D-07/D-08). None is installed, and
-//     nothing here needs one: three state values and eleven radio groups.
-//   - No address field, no name field, no opt-in box, anywhere (D-21/D-22). The form posts
-//     eleven radio values and nothing else, so there is no personal-data sink to reason about
-//     and the live Privacy Policy stays accurate without being touched (D-23, T-04-17).
-//   - Nothing written to terminal equipment. Draft answers in browser storage are regulated
-//     by PECR reg. 6 whether or not they are a cookie (T-04-13).
-//   - The stale shared button component is not used; it has zero importers and predates the
-//     02.2 design system. The submit button below is the contact form's button verbatim.
+// The form posts eleven radio values and nothing else: no personal data. Nothing is saved in
+// the browser either, because draft answers in browser storage fall under PECR regulation 6
+// whether or not they are a cookie.
 
 import { useActionState, useState } from "react";
 import { DIMENSIONS } from "../_lib/questions.ts";
@@ -60,14 +52,8 @@ export function AssessmentForm({ children }: { children: React.ReactNode }) {
 	return (
 		<>
 			{state.error && (
-				// The contact form's panel shape, verbatim. Those raw palette values are a known
-				// inconsistency with STYLE_GUIDE §7, shared with the contact page — reused here on
-				// purpose, because a third error style would be worse than one inconsistent one.
-				//
-				// Sited above the form rather than beside the button because the path that reaches
-				// it is the scripting-disabled one: the browser's own required-field check blocks an
-				// incomplete submit when scripting is on, so this panel is what a full page reload
-				// lands on, at the top of the document.
+				// Above the form, because the path that reaches it is a full page reload with
+				// scripting off: with scripting on, the browser's required check blocks the submit.
 				<div className="container mb-10">
 					<div role="alert" aria-live="assertive" className="well border-error px-6 py-4">
 						<p className="text-error">{state.error}</p>

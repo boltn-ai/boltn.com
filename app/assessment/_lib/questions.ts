@@ -1,10 +1,7 @@
 // The Quick instrument's 11 dimensions and questions.
 //
-// SOURCE OF TRUTH: `ops/assessment/MODEL.md` §§3 and 5 in the boltn-private repo,
-// model dated 2026-08-17. This file is a manual transcription across a repo boundary.
-// There is no CI link between the two repos: if this file and MODEL.md ever disagree,
-// MODEL.md wins and this file is the thing that is wrong. The drift defences are this
-// comment, `questions.test.ts`, and the codec's version marker — nothing else.
+// Transcribed from the assessment model (dated 2026-08-17), which is kept privately. If they
+// disagree, the model wins. `questions.test.ts` and the codec's version marker guard drift.
 //
 // The array order below IS the answer-index order used by `codec.ts` and `scoring.ts`.
 // Reordering it silently invalidates every result link ever issued.
@@ -26,11 +23,10 @@ export type Dimension = {
 	key: DimensionKey;
 	name: string;
 	/**
-	 * From MODEL.md §3's Kind column.
 	 * - `capability`  — more-is-better; the only kind that contributes to the core score.
 	 * - `calibration` — a trade-off, read against friction rather than as a maximum.
-	 *                   D-19 names exactly three: Security & Guardrails, Cost & Economic
-	 *                   Governance, Interface & Discovery.
+	 *                   Exactly three: Security & Guardrails, Cost & Economic Governance,
+	 *                   Interface & Discovery.
 	 * - `enablement`  — more-is-better but outside the core score, banded separately.
 	 *                   Human Fluency only. It is NOT a trade-off; typing it `calibration`
 	 *                   would put trade-off framing on it in the result copy and read as

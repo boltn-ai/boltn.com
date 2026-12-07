@@ -11,7 +11,7 @@
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
 		"typecheck": "velite build && tsc --noEmit",
-		"test": "node --test --test-reporter=dot \"app/assessment/_lib/*.test.ts\"",
+		"test": "node --test --test-reporter=dot \"app/**/_lib/*.test.ts\"",
 		"knip": "knip --no-progress",
 		"check:design": "node harness/check-design-rules.mjs",
 		"check:private": "node harness/check-private-terms.mjs",

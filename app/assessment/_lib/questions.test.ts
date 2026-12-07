@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DIMENSIONS, type DimensionKey, MODEL_VERSION } from "./questions.ts";
 
-// Guards against silent cross-repo drift from boltn-private ops/assessment/MODEL.md §§3 and 5.
-// There is no CI link between the two repos, so this file is one of the only drift defences.
+// Guards against drift from the assessment model, which is kept privately.
 
 const CANONICAL_ORDER: DimensionKey[] = [
 	"cap1",
@@ -59,7 +58,7 @@ test("exactly 1 enablement dimension, and it is flu (Human Fluency)", () => {
 	assert.equal(enablement[0].name, "Human Fluency");
 });
 
-test("flu is NOT a calibration dimension (D-19 names exactly three trade-offs)", () => {
+test("flu is NOT a calibration dimension (there are exactly three trade-offs)", () => {
 	const flu = DIMENSIONS.find((d) => d.key === "flu");
 	assert.ok(flu, "flu dimension must exist");
 	assert.notEqual(flu.kind, "calibration");
@@ -75,7 +74,7 @@ test("every name and question is a non-empty string", () => {
 	}
 });
 
-test("names match MODEL.md §3's Dimension column", () => {
+test("names match the model's dimension names", () => {
 	assert.deepEqual(
 		DIMENSIONS.map((d) => d.name),
 		[

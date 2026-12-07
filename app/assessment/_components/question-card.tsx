@@ -5,13 +5,12 @@
 // cycling, a single tab stop per group, Home/End, and screen-reader group semantics
 // announced against the legend element. None of that is worth reimplementing.
 //
-// Question text comes from `_lib/questions.ts`, which is transcribed from MODEL.md.
-// Nothing in this file may paraphrase it.
+// Question text comes from `_lib/questions.ts`; nothing here may paraphrase it.
 
 import type { Dimension } from "../_lib/questions.ts";
 
 // The four answers, in canonical order and at equal visual weight.
-// D-04: the fourth is a real answer, not a skip. It must not be de-emphasised, relabelled
+// The fourth is a real answer, not a skip. It must not be de-emphasised, relabelled
 // or set apart — it is the answer that produces the blind-spot list on the result page.
 // The values here are UX only. The trust boundary is the Server Action's allow-list.
 const OPTIONS = [
@@ -23,15 +22,8 @@ const OPTIONS = [
 
 // One shared class string, so the fourth option is provably identical to the other three.
 //
-// The hover pair below is an application of STYLE_GUIDE §6 permitted transition #3
-// (nav link, muted to body, 150ms) — same property, same duration, same token pair.
-// It is NOT a fifth transition. Flagged for review at the 04-07 checkpoint.
-// No other motion is permitted in this file: the selected state changes background
-// instantly, with nothing animating.
-//
-// Amber must not appear on the selected state — STYLE_GUIDE §1 permits amber in exactly
-// four contexts and "selected answer segment" is not one of them. --bg-subtle is the
-// sanctioned selected/hover surface.
+// Motion is state only: a colour change on hover; the selected state changes instantly.
+// The accent never fills the selected state.
 const OPTION_CLASS =
 	"relative flex min-h-12 cursor-pointer items-center justify-center bg-paper px-4 py-3 font-display text-ink-2 transition-colors duration-[120ms] hover:bg-paper-2 has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-4 has-[:focus-visible]:outline-focus has-[:checked:focus-visible]:outline-paper";
 
